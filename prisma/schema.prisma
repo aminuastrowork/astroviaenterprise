@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  firebaseUid  String?  @unique
+  name         String
+  email        String   @unique
+  passwordHash String?
+  role         String   @default("CUSTOMER") // CUSTOMER | AGENT | ADMIN
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  submittedTickets Ticket[]           @relation("CustomerTickets")
+  assignedTickets  Ticket[]           @relation("AgentTickets")
+  comments         TicketComment[]
+  attachments      TicketAttachment[]
+  auditLogs        TicketAuditLog[]
+  payments         Payment[]
+}
+
+model Platform {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  category         String   @default("SOCIAL") // EMAIL | SOCIAL | MESSAGING | CLOUD | OTHER
+  description      String
+  slaHours         Int      @default(48)
+  intakeFieldsJson String   @default("[]")
+  isActive         Boolean  @default(true)
+  sortOrder        Int      @default(100)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  tickets Ticket[]
+}
+
+model Ticket {
+  id                 String    @id @default(cuid())
+  ticketNumber       String    @unique
+  customerId         String
+  assignedAgentId    String?
+  platformId         String
+  issueType          String // HACKED | DISABLED | LOCKED_2FA | IMPERSONATION | SUSPENDED | ACCESS_LOSS | OTHER
+  affectedIdentifier String
+  contactPhone       String?
+  externalCaseRef    String?
+  priority           String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  status             String    @default("SUBMITTED") // SUBMITTED | TRIAGED | IN_PROGRESS | ESCALATED | AWAITING_CLIENT | RESOLVED | CLOSED
+  summary            String
+  description        String
+  platformDataJson   String    @default("{}")
+  slaDueAt           DateTime
+  resolvedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  customer      User               @relation("CustomerTickets", fields: [customerId], references: [id])
+  assignedAgent User?              @relation("AgentTickets", fields: [assignedAgentId], references: [id])
+  platform      Platform           @relation(fields: [platformId], references: [id])
+  comments      TicketComment[]
+  attachments   TicketAttachment[]
+  auditLogs     TicketAuditLog[]
+  payments      Payment[]
+
+  @@index([customerId])
+  @@index([assignedAgentId])
+  @@index([platformId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model TicketComment {
+  id         String   @id @default(cuid())
+  ticketId   String
+  authorId   String
+  visibility String   @default("PUBLIC") // PUBLIC | INTERNAL
+  body       String
+  createdAt  DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId])
+}
+
+model TicketAttachment {
+  id           String   @id @default(cuid())
+  ticketId     String
+  uploadedById String
+  originalName String
+  storedName   String   @unique
+  mimeType     String
+  sizeBytes    Int
+  createdAt    DateTime @default(now())
+
+  ticket     Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  uploadedBy User   @relation(fields: [uploadedById], references: [id])
+
+  @@index([ticketId])
+}
+
+model TicketAuditLog {
+  id            String   @id @default(cuid())
+  ticketId      String
+  actorId       String
+  action        String
+  previousValue String?
+  newValue      String?
+  metadataJson  String   @default("{}")
+  createdAt     DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor  User   @relation(fields: [actorId], references: [id])
+
+  @@index([ticketId])
+  @@index([createdAt])
+}
+
+model Payment {
+  id           String    @id @default(cuid())
+  reference    String    @unique
+  ticketId     String
+  customerId   String
+  provider     String    @default("PAYSTACK") // PAYSTACK | FLUTTERWAVE | STRIPE
+  providerRef  String?
+  description  String
+  amountMinor  Int
+  currency     String    @default("NGN") // NGN | USD | GBP | EUR
+  status       String    @default("PENDING") // PENDING | PAID | FAILED | REFUNDED
+  checkoutUrl  String?
+  paidAt       DateTime?
+  metadataJson String    @default("{}")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  customer User   @relation(fields: [customerId], references: [id])
+
+  @@index([ticketId])
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+}
