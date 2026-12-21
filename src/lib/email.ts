@@ -358,3 +358,57 @@ export async function sendWelcomeEmail(
     clientOverride
   );
 }
+
+export async function sendPaymentReceiptEmail(
+  input: {
+    to: string;
+    customerName: string;
+    ticketId: string;
+    ticketNumber: string;
+    platformName: string;
+    reference: string;
+    amountFormatted: string;
+    description: string;
+    paidAt: Date;
+  },
+  clientOverride?: EmailClientLike
+): Promise<EmailSendResult> {
+  const portalUrl = `${getAppBaseUrl()}/portal/tickets/${input.ticketId}`;
+  const subject = `[${input.ticketNumber}] Payment Receipt (${input.reference})`;
+
+  const bodyHtml = `
+    <p>Hello ${escapeHtml(input.customerName)},</p>
+    <p>Thank you. We have confirmed your payment for <strong>${escapeHtml(input.platformName)}</strong> case <strong>${escapeHtml(input.ticketNumber)}</strong>.</p>
+    <ul style="padding-left:18px;margin:12px 0;">
+      <li><strong>Payment Reference:</strong> ${escapeHtml(input.reference)}</li>
+      <li><strong>Amount Paid:</strong> ${escapeHtml(input.amountFormatted)}</li>
+      <li><strong>Description:</strong> ${escapeHtml(input.description)}</li>
+      <li><strong>Paid At:</strong> ${escapeHtml(input.paidAt.toUTCString())}</li>
+    </ul>
+  `;
+
+  const text = [
+    `Hello ${input.customerName},`,
+    "",
+    `Payment confirmed for ${input.ticketNumber} (${input.platformName}).`,
+    `Reference: ${input.reference}`,
+    `Amount: ${input.amountFormatted}`,
+    `Description: ${input.description}`,
+    `View ticket: ${portalUrl}`,
+  ].join("\n");
+
+  return sendEmailSafe(
+    {
+      to: input.to,
+      subject,
+      html: renderEmailShell({
+        title: `Payment Confirmed (${input.reference})`,
+        bodyHtml,
+        ctaLabel: "View Ticket & Receipt",
+        ctaUrl: portalUrl,
+      }),
+      text,
+    },
+    clientOverride
+  );
+}

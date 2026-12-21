@@ -91,3 +91,58 @@ export function buildTicketsCsv(rows: CsvTicketRow[], now: Date = new Date()): s
 
   return lines.join("\r\n");
 }
+
+export interface CsvFinanceRow {
+  reference: string;
+  ticketNumber: string;
+  platformName: string;
+  customerName: string;
+  customerEmail: string;
+  description: string;
+  provider: string;
+  providerRef: string | null;
+  currency: string;
+  amountFormatted: string;
+  status: string;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export function buildFinanceCsv(rows: CsvFinanceRow[]): string {
+  const headers = [
+    "Payment Reference",
+    "Ticket Number",
+    "Platform",
+    "Customer Name",
+    "Customer Email",
+    "Description",
+    "Provider",
+    "Provider Ref",
+    "Currency",
+    "Amount",
+    "Status",
+    "Paid At (UTC)",
+    "Created At (UTC)",
+  ];
+
+  const lines = [headers.map(escapeCsvCell).join(",")];
+  for (const row of rows) {
+    const cells = [
+      row.reference,
+      row.ticketNumber,
+      row.platformName,
+      row.customerName,
+      row.customerEmail,
+      row.description,
+      row.provider,
+      row.providerRef ?? "",
+      row.currency,
+      row.amountFormatted,
+      row.status,
+      row.paidAt ?? "",
+      row.createdAt,
+    ];
+    lines.push(cells.map(escapeCsvCell).join(","));
+  }
+  return lines.join("\r\n");
+}

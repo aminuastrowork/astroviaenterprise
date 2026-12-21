@@ -1,11 +1,14 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AppNavbar } from "@/components/AppNavbar";
 import { TicketOverviewCard } from "@/components/TicketOverviewCard";
+import { TicketPaymentsPanel } from "@/components/TicketPaymentsPanel";
 import { TicketThreadAndAttachments } from "@/components/TicketThreadAndAttachments";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { formatMoney } from "@/lib/payments";
 import { canAccessTicket, canViewComment, isStaffRole } from "@/lib/rbac";
 import { isTicketOverdue } from "@/lib/sla";
 
@@ -38,6 +41,9 @@ export default async function CustomerTicketDetailPage({
         include: { uploadedBy: { select: { id: true, name: true } } },
         orderBy: { createdAt: "asc" },
       },
+      payments: {
+        orderBy: { createdAt: "desc" },
+      },
     },
   });
 
@@ -58,6 +64,13 @@ export default async function CustomerTicketDetailPage({
     createdAt: a.createdAt.toISOString(),
   }));
 
+  const serializedPayments = ticket.payments.map((p) => ({
+    ...p,
+    amountFormatted: formatMoney(p.amountMinor, p.currency),
+    paidAt: p.paidAt ? p.paidAt.toISOString() : null,
+    createdAt: p.createdAt.toISOString(),
+  }));
+
   return (
     <div className="min-h-screen bg-slate-50">
       <AppNavbar user={user} />
@@ -72,6 +85,14 @@ export default async function CustomerTicketDetailPage({
         </Link>
 
         <TicketOverviewCard ticket={ticket} isOverdue={isTicketOverdue(ticket)} />
+
+        <Suspense fallback={null}>
+          <TicketPaymentsPanel
+            ticketId={ticket.id}
+            isStaff={false}
+            initialPayments={serializedPayments}
+          />
+        </Suspense>
 
         <TicketThreadAndAttachments
           ticketId={ticket.id}

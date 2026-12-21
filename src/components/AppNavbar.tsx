@@ -13,6 +13,7 @@ import {
   Search,
   Users,
   Lock,
+  Wallet,
 } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
 
@@ -107,6 +108,10 @@ export function AppNavbar({ user }: { user: SessionUser | null }) {
                       <Link href="/dashboard/users" className={linkClass("/dashboard/users")}>
                         <Users className="h-4 w-4" />
                         Team &amp; Users
+                      </Link>
+                      <Link href="/dashboard/finance" className={linkClass("/dashboard/finance")}>
+                        <Wallet className="h-4 w-4" />
+                        Finance
                       </Link>
                     </>
                   )}

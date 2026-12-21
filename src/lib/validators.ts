@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
   COMMENT_VISIBILITIES,
   ISSUE_TYPES,
+  PAYMENT_CURRENCIES,
+  PAYMENT_STATUSES,
   PLATFORM_CATEGORIES,
   TICKET_PRIORITIES,
   TICKET_STATUSES,
@@ -62,6 +64,23 @@ export const createUserSchema = z.object({
 export const updateUserSchema = z.object({
   role: z.enum(USER_ROLES).optional(),
   isActive: z.boolean().optional(),
+});
+
+export const createPaymentSchema = z.object({
+  amountMajor: z.coerce
+    .number()
+    .positive("Amount must be greater than zero")
+    .max(100_000_000, "Amount exceeds maximum limit"),
+  currency: z.enum(PAYMENT_CURRENCIES).default("NGN"),
+  description: z
+    .string()
+    .trim()
+    .min(3, "Description must be at least 3 characters")
+    .max(200),
+});
+
+export const updatePaymentSchema = z.object({
+  status: z.enum(PAYMENT_STATUSES),
 });
 
 export const createTicketSchema = z

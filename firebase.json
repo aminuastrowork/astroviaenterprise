@@ -5,8 +5,9 @@
       "emailPassword": true,
       "googleSignIn": {
         "oAuthBrandDisplayName": "Astrovia Enterprise",
-        "supportEmail": "support@astroviaenterprise.com",
+        "supportEmail": "support@astroviaenterprise.space",
         "authorizedRedirectUris": [
+          "https://www.astroviaenterprise.space",
           "http://localhost:3000"
         ]
       }

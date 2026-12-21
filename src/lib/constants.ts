@@ -38,6 +38,19 @@ export type PlatformCategory = (typeof PLATFORM_CATEGORIES)[number];
 export const COMMENT_VISIBILITIES = ["PUBLIC", "INTERNAL"] as const;
 export type CommentVisibility = (typeof COMMENT_VISIBILITIES)[number];
 
+export const PAYMENT_STATUSES = ["PENDING", "PAID", "FAILED", "REFUNDED"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const PAYMENT_CURRENCIES = ["NGN", "USD", "GBP", "EUR"] as const;
+export type PaymentCurrency = (typeof PAYMENT_CURRENCIES)[number];
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  PENDING: "Pending",
+  PAID: "Paid",
+  FAILED: "Failed",
+  REFUNDED: "Refunded",
+};
+
 export const STATUS_LABELS: Record<TicketStatus, string> = {
   SUBMITTED: "Submitted",
   TRIAGED: "Triaged",

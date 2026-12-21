@@ -23,6 +23,7 @@ model User {
   comments         TicketComment[]
   attachments      TicketAttachment[]
   auditLogs        TicketAuditLog[]
+  payments         Payment[]
 }
 
 model Platform {
@@ -67,6 +68,7 @@ model Ticket {
   comments      TicketComment[]
   attachments   TicketAttachment[]
   auditLogs     TicketAuditLog[]
+  payments      Payment[]
 
   @@index([customerId])
   @@index([assignedAgentId])
@@ -119,5 +121,31 @@ model TicketAuditLog {
   actor  User   @relation(fields: [actorId], references: [id])
 
   @@index([ticketId])
+  @@index([createdAt])
+}
+
+model Payment {
+  id           String    @id @default(cuid())
+  reference    String    @unique
+  ticketId     String
+  customerId   String
+  provider     String    @default("PAYSTACK") // PAYSTACK | FLUTTERWAVE | STRIPE
+  providerRef  String?
+  description  String
+  amountMinor  Int
+  currency     String    @default("NGN") // NGN | USD | GBP | EUR
+  status       String    @default("PENDING") // PENDING | PAID | FAILED | REFUNDED
+  checkoutUrl  String?
+  paidAt       DateTime?
+  metadataJson String    @default("{}")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  customer User   @relation(fields: [customerId], references: [id])
+
+  @@index([ticketId])
+  @@index([customerId])
+  @@index([status])
   @@index([createdAt])
 }

@@ -536,6 +536,52 @@ async function main() {
     }
   }
 
+  const existingPaymentCount = await prisma.payment.count();
+  if (existingPaymentCount === 0) {
+    const resolvedTicket = await prisma.ticket.findUnique({
+      where: { ticketNumber: "AST-2026-0003" },
+    });
+    const pendingTicket = await prisma.ticket.findUnique({
+      where: { ticketNumber: "AST-2026-0002" },
+    });
+    const now = new Date();
+    const hoursAgo = (h: number) => new Date(now.getTime() - h * 3600_000);
+
+    if (resolvedTicket) {
+      await prisma.payment.create({
+        data: {
+          reference: "AST-PAY-2026-0001",
+          ticketId: resolvedTicket.id,
+          customerId: resolvedTicket.customerId,
+          provider: "PAYSTACK",
+          providerRef: "PSK_9812045",
+          description: "Creator Instagram Account Recovery Fee",
+          amountMinor: 3500000, // NGN 35,000.00
+          currency: "NGN",
+          status: "PAID",
+          paidAt: hoursAgo(18),
+          createdAt: hoursAgo(24),
+        },
+      });
+    }
+
+    if (pendingTicket) {
+      await prisma.payment.create({
+        data: {
+          reference: "AST-PAY-2026-0002",
+          ticketId: pendingTicket.id,
+          customerId: pendingTicket.customerId,
+          provider: "PAYSTACK",
+          description: "WhatsApp Business Appeal & Escalation Fee",
+          amountMinor: 2500000, // NGN 25,000.00
+          currency: "NGN",
+          status: "PENDING",
+          createdAt: hoursAgo(6),
+        },
+      });
+    }
+  }
+
   console.log("Seed completed successfully.");
 }
 

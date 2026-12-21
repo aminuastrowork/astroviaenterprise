@@ -1,12 +1,15 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, History } from "lucide-react";
 import { AppNavbar } from "@/components/AppNavbar";
 import { StaffTicketControls } from "@/components/StaffTicketControls";
 import { TicketOverviewCard } from "@/components/TicketOverviewCard";
+import { TicketPaymentsPanel } from "@/components/TicketPaymentsPanel";
 import { TicketThreadAndAttachments } from "@/components/TicketThreadAndAttachments";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { formatMoney } from "@/lib/payments";
 import { isStaffRole } from "@/lib/rbac";
 import { isTicketOverdue } from "@/lib/sla";
 
@@ -41,6 +44,9 @@ export default async function StaffTicketDetailPage({
           include: { actor: { select: { id: true, name: true, role: true } } },
           orderBy: { createdAt: "desc" },
         },
+        payments: {
+          orderBy: { createdAt: "desc" },
+        },
       },
     }),
     prisma.user.findMany({
@@ -60,6 +66,12 @@ export default async function StaffTicketDetailPage({
     ...a,
     createdAt: a.createdAt.toISOString(),
   }));
+  const serializedPayments = ticket.payments.map((p) => ({
+    ...p,
+    amountFormatted: formatMoney(p.amountMinor, p.currency),
+    paidAt: p.paidAt ? p.paidAt.toISOString() : null,
+    createdAt: p.createdAt.toISOString(),
+  }));
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -77,6 +89,14 @@ export default async function StaffTicketDetailPage({
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             <TicketOverviewCard ticket={ticket} isOverdue={isTicketOverdue(ticket)} />
+
+            <Suspense fallback={null}>
+              <TicketPaymentsPanel
+                ticketId={ticket.id}
+                isStaff={true}
+                initialPayments={serializedPayments}
+              />
+            </Suspense>
 
             <TicketThreadAndAttachments
               ticketId={ticket.id}
