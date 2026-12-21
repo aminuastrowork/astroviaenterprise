@@ -1,103 +1,150 @@
-import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  Clock,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
+import { AppNavbar } from "@/components/AppNavbar";
+import { getSessionUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const user = await getSessionUser();
+  const platforms = await prisma.platform.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+  });
+
+  const isStaff = user?.role === "AGENT" || user?.role === "ADMIN";
+  const primaryHref = !user ? "/register" : isStaff ? "/dashboard" : "/portal";
+  const primaryLabel = !user
+    ? "Submit a Recovery Ticket"
+    : isStaff
+      ? "Open Staff Operations Queue"
+      : "Open My Support Portal";
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-slate-50">
+      <AppNavbar user={user} />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+        {/* Hero */}
+        <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-12">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Astrovia Enterprise Support &amp; Account Recovery
+            </span>
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              Structured ticket intake, case tracking, and SLA reporting for digital account recovery.
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-slate-600">
+              Manage recovery workflows across Google Account, Facebook, WhatsApp, Instagram,
+              TikTok, and emerging platforms. Track official platform appeals, coordinate with
+              specialists, and export executive SLA reports in one secure portal.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href={primaryHref}
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+              >
+                {primaryLabel}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              {!user && (
+                <>
+                  <Link
+                    href="/track"
+                    className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Track Existing Ticket
+                  </Link>
+                  <Link
+                    href="/admin/login"
+                    className="inline-flex items-center rounded-xl border border-slate-300 bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800"
+                  >
+                    Staff / Admin Portal
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-4 border-t border-slate-100 pt-8 sm:grid-cols-3">
+            <div className="flex items-start gap-3">
+              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" />
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">SLA &amp; Escalation Tracking</h2>
+                <p className="mt-1 text-xs text-slate-600">
+                  Automatic SLA deadlines per platform &amp; urgency with real-time overdue alerts.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Lock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" />
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Zero-Credential Policy</h2>
+                <p className="mt-1 text-xs text-slate-600">
+                  Tracks case references &amp; ownership evidence—never collects passwords or 2FA secrets.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <BarChart3 className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" />
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Actionable Reports</h2>
+                <p className="mt-1 text-xs text-slate-600">
+                  Filterable analytics by platform, issue, agent, and date with CSV &amp; PDF exports.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Supported Platforms Grid */}
+        <section className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">Supported Recovery Platforms</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Extensible platform catalog with tailored diagnostic intake questions.
+              </p>
+            </div>
+            <span className="text-xs font-medium text-slate-500">
+              {platforms.length} active recovery workflows
+            </span>
+          </div>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {platforms.map((platform) => (
+              <div
+                key={platform.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-semibold text-slate-900">{platform.name}</h3>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                      {platform.slaHours}h SLA
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600">{platform.description}</p>
+                </div>
+                <div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Intake &amp; case tracking ready
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
