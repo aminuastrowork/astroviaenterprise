@@ -88,15 +88,6 @@ export default async function HomePage() {
               >
                 Track Existing Ticket
               </Link>
-              {!user && (
-                <Link
-                  href="/admin/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800"
-                >
-                  <Lock className="h-4 w-4" />
-                  Admin &amp; Specialist Sign In
-                </Link>
-              )}
             </div>
           </div>
 

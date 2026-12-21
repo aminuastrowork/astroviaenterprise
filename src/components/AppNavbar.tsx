@@ -12,7 +12,6 @@ import {
   Ticket,
   Search,
   Users,
-  Lock,
   Wallet,
 } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
@@ -155,13 +154,6 @@ export function AppNavbar({ user }: { user: SessionUser | null }) {
               >
                 <Search className="h-3.5 w-3.5" />
                 Track Ticket
-              </Link>
-              <Link
-                href="/admin/login"
-                className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                Staff Sign In
               </Link>
               <Link
                 href="/login"
